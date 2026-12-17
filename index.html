@@ -30,15 +30,7 @@ section{position:relative;z-index:1;padding:clamp(80px,12vw,160px) clamp(20px,5v
 /* canvas + overlay */
 #photo{position:fixed;z-index:0;opacity:0;transition:opacity 1.3s ease;pointer-events:none;will-change:transform,opacity;
   -webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 98%);mask-image:linear-gradient(180deg,#000 62%,transparent 98%)}
-#photo{transform-origin:50% 60%}
 #photo img{width:100%;height:100%;display:block;object-fit:cover}
-#photoGlow{position:absolute;inset:0;opacity:0;filter:brightness(2.1) contrast(1.15) saturate(.8);
-  -webkit-mask-image:radial-gradient(circle 24vmin at var(--mx,50%) var(--my,30%),#000 0,rgba(0,0,0,.5) 45%,transparent 100%);
-  mask-image:radial-gradient(circle 24vmin at var(--mx,50%) var(--my,30%),#000 0,rgba(0,0,0,.5) 45%,transparent 100%)}
-#ring{position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border:1.5px solid var(--coral);border-radius:50%;z-index:60;pointer-events:none;opacity:0;
-  transition:opacity .25s,width .25s,height .25s,margin .25s;box-shadow:0 0 18px rgba(255,90,69,.35)}
-#ring.on{opacity:.9}
-@media(hover:none){#ring{display:none}}
 #hc{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 #intro{position:fixed;inset:0;z-index:200;background:var(--bg);transition:background .9s ease}
 #intro.clear{background:transparent}
@@ -248,8 +240,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 <body class="lock">
 
 <div id="prog"></div>
-<div id="photo"><img id="photoImg" alt="Anbumani M" decoding="async"><img id="photoGlow" alt="" aria-hidden="true" decoding="async"></div>
-<div id="ring" aria-hidden="true"></div>
+<div id="photo"><img id="photoImg" alt="Anbumani M" decoding="async"></div>
 <canvas id="hc"></canvas>
 
 <div id="intro"><canvas id="ic"></canvas></div>
@@ -481,7 +472,7 @@ $('#copy').addEventListener('click',async e=>{
 
 /* ============ PORTRAIT PARTICLES ============ */
 const hc=$('#hc'),hx=hc.getContext('2d');
-const photo=$('#photo'),photoImg=$('#photoImg'),photoGlow=$('#photoGlow'),ring=$('#ring');let portraitSrc='',cleared=false,HW=0,HH=0,HD=1,P=[],box={x:0,y:0,w:0,h:0},aspect=.8,mouse={x:-9999,y:-9999},gat0=-1,mobile=innerWidth<720;
+const photo=$('#photo'),photoImg=$('#photoImg');let portraitSrc='',cleared=false,HW=0,HH=0,HD=1,P=[],box={x:0,y:0,w:0,h:0},aspect=.8,mouse={x:-9999,y:-9999},gat0=-1,mobile=innerWidth<720;
 function sizeHero(){
   HD=Math.min(devicePixelRatio||1,2);HW=innerWidth;HH=innerHeight;mobile=HW<720;
   hc.width=HW*HD;hc.height=HH*HD;hx.setTransform(HD,0,0,HD,0,0);
@@ -544,30 +535,9 @@ function buildParticles(img){
 }
 let heroReady=false;
 
-/* cursor interaction on the portrait: tilt + parallax, spotlight, sparks, ring */
-const pm={tx:0,ty:0,x:0,y:0,gx:.5,gy:.3,tgx:.5,tgy:.3,ga:0,tga:0,rx:-100,ry:-100},sparks=[];let sparksDrawn=false;
-function onPhotoMove(e){
-  if(e.pointerType==='touch'&&!e.isPrimary)return;
-  const r=photo.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width,ny=(e.clientY-r.top)/r.height;
-  const vis=+photo.style.opacity>.5&&scrollY<innerHeight*.7;
-  const inside=vis&&nx>-.05&&nx<1.05&&ny>-.02&&ny<1.02;
-  if(inside){pm.tx=cl((nx-.5)*2,-1,1);pm.ty=cl((ny-.5)*2,-1,1);pm.tgx=nx;pm.tgy=ny;pm.tga=1;pm.rx=e.clientX;pm.ry=e.clientY;
-    for(let i=0;i<2&&sparks.length<160;i++)sparks.push({x:e.clientX+(Math.random()-.5)*14,y:e.clientY+(Math.random()-.5)*14,vx:(Math.random()-.5)*.9,vy:-.15-Math.random()*.9,l:1,r:.7+Math.random()*1.5,c:Math.random()<.18})}
-  else{pm.tx=pm.ty=0;pm.tga=0}
-}
-function photoFx(op){
-  pm.x=lerp(pm.x,pm.tx,.08);pm.y=lerp(pm.y,pm.ty,.08);pm.gx=lerp(pm.gx,pm.tgx,.18);pm.gy=lerp(pm.gy,pm.tgy,.18);pm.ga=lerp(pm.ga,pm.tga,.1);
-  photo.style.transform=`perspective(1000px) translate3d(${(pm.x*14).toFixed(2)}px,${(scrollY*.12+pm.y*7).toFixed(2)}px,0) rotateY(${(pm.x*6).toFixed(2)}deg) rotateX(${(-pm.y*4).toFixed(2)}deg)`;
-  photoGlow.style.opacity=pm.ga.toFixed(3);photoGlow.style.setProperty('--mx',(pm.gx*100).toFixed(1)+'%');photoGlow.style.setProperty('--my',(pm.gy*100).toFixed(1)+'%');
-  ring.classList.toggle('on',pm.tga>0&&op>.3);ring.style.transform=`translate(${pm.rx}px,${pm.ry}px)`;
-}
-function paintSparks(){
-  for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.l-=.022;p.x+=p.vx;p.y+=p.vy;p.vy+=.004;if(p.l<=0){sparks.splice(i,1);continue}
-    hx.globalAlpha=p.l*.9;hx.fillStyle=p.c?'#FF5A45':'#fff';hx.beginPath();hx.arc(p.x,p.y,p.r*p.l+.3,0,6.283);hx.fill()}
-  hx.globalAlpha=1;
-}
-addEventListener('pointermove',onPhotoMove,{passive:true});
-document.addEventListener('mouseleave',()=>{pm.tx=pm.ty=0;pm.tga=0});
+const sparks=[];let sparksDrawn=false;
+function photoFx(){photo.style.transform='translateY('+(scrollY*.12)+'px)'}
+function paintSparks(){}
 function heroLoop(now){
   requestAnimationFrame(heroLoop);
   const t=now/1000,hh=document.getElementById('hero').offsetHeight||HH;
@@ -715,7 +685,7 @@ skipBtn.addEventListener('click',()=>{const t=(performance.now()-introStart)/100
 async function boot(){
   const fontP=Promise.race([Promise.all([document.fonts.load('800 100px "Plus Jakarta Sans"'),document.fonts.load('italic 400 100px "Instrument Serif"')]),new Promise(r=>setTimeout(r,2200))]).catch(()=>{});
   const [img]=await Promise.all([loadPortrait(),fontP]);
-  buildParticles(img);if(portraitSrc){photoImg.onerror=()=>{photoImg.onerror=null;photoImg.style.mixBlendMode='lighten';photoGlow.style.mixBlendMode='lighten';photoImg.src=photoGlow.src=portraitSrc};photoImg.src=photoGlow.src='anbu_cutout.png';sizeHero()}
+  buildParticles(img);if(portraitSrc){photoImg.onerror=()=>{photoImg.onerror=null;photoImg.style.mixBlendMode='lighten';photoImg.src=portraitSrc};photoImg.src='anbu_cutout.png';sizeHero()}
   requestAnimationFrame(heroLoop);
   if(reduce||seen){ // already seen this visit (or reduced motion): straight to hero
     introEl.classList.add('clear');ic.style.display='none';skipBtn.classList.add('gone');
