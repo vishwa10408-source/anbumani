@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anbumani — Portfolio</title>
+<meta name="claude:search" content="A dark, cinematic personal portfolio for an AI/ML developer. It opens with an animated dot-and-bar intro that spells the name, then a dust-particle portrait, followed by about, skills, services, experience, projects, a brick-breaker game and contact sections.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05050F;--fg:#fff;--coral:#FF5A45;--mute:#8b93ab;--line:rgba(255,255,255,.09);--card:#0c0d1c;
+  --grad:linear-gradient(180deg,#ffffff 18%,#9fb4dc 100%);
+  --sans:"Plus Jakarta Sans",system-ui,sans-serif;--serif:"Instrument Serif",Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-weight:500;line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em}
+.coral{color:var(--coral);-webkit-text-fill-color:var(--coral)}
+h1,h2,h3{font-weight:800;letter-spacing:-.035em;line-height:.95}
+.eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--coral);font-weight:700;margin-bottom:22px}
+section{position:relative;z-index:1;padding:clamp(80px,12vw,160px) clamp(20px,5vw,72px)}
+.wrap{max-width:1280px;margin:0 auto}
+.h2{font-size:clamp(46px,8.5vw,128px)}
+
+/* canvas + overlay */
+#photo{position:fixed;z-index:0;opacity:0;transition:opacity 1.3s ease;pointer-events:none;will-change:transform,opacity;
+  -webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 98%);mask-image:linear-gradient(180deg,#000 62%,transparent 98%)}
+#photo img{width:100%;height:100%;display:block;object-fit:cover}
+#hc{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#intro{position:fixed;inset:0;z-index:200;background:var(--bg);transition:background .9s ease}
+#intro.clear{background:transparent}
+#ic{position:absolute;inset:0;width:100%;height:100%;transition:opacity .8s ease}
+#ic.fade{opacity:0}
+#skip{position:fixed;right:clamp(16px,3vw,36px);bottom:clamp(16px,3vw,32px);z-index:300;font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+  padding:11px 20px;border:1px solid rgba(255,255,255,.22);border-radius:99px;color:#cfd6ea;background:rgba(5,5,15,.5);backdrop-filter:blur(6px);transition:.25s}
+#skip:hover{border-color:var(--coral);color:#fff}
+#skip.gone{opacity:0;pointer-events:none}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;
+  padding:22px clamp(20px,4vw,56px);opacity:0;transform:translateY(-12px);transition:opacity .9s,transform .9s;pointer-events:none}
+body.ready nav{opacity:1;transform:none;pointer-events:auto}
+nav.scrolled{background:rgba(5,5,15,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding-top:14px;padding-bottom:14px}
+nav{transition:opacity .9s,transform .9s,background .3s,padding .3s}
+nav .logo{font-weight:800;letter-spacing:-.02em;font-size:18px}
+nav .logo i{color:var(--coral);font-style:normal}
+nav ul{display:flex;gap:clamp(14px,2.2vw,34px);list-style:none}
+nav li a{position:relative;font-size:13px;color:#b9c0d6;padding:6px 0;transition:color .2s;white-space:nowrap}
+nav li a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--coral);transform:scaleX(0);transform-origin:left;transition:transform .35s}
+nav li a:hover{color:#fff}
+nav li a.on{color:#fff}
+nav li a.on::after{transform:scaleX(1)}
+#prog{position:fixed;top:0;left:0;height:2px;width:100%;background:var(--coral);transform:scaleX(0);transform-origin:left;z-index:150}
+#burger{display:none}
+@media(max-width:820px){
+  nav{padding:12px 18px;background:linear-gradient(var(--bg) 40%,transparent)}
+  nav .logo{position:relative;z-index:3}
+  #burger{display:grid;gap:6px;place-content:center;width:44px;height:44px;margin-right:-8px;position:relative;z-index:3}
+  #burger span{display:block;width:24px;height:2px;background:#fff;border-radius:2px;transition:transform .3s,opacity .3s}
+  nav.menu-open #burger span:first-child{transform:translateY(4px) rotate(45deg)}
+  nav.menu-open #burger span:last-child{transform:translateY(-4px) rotate(-45deg)}
+  nav ul{position:absolute;z-index:2;left:0;right:0;top:0;height:100vh;height:100svh;flex-direction:column;justify-content:center;gap:6px;padding:0 9vw;
+    background:rgba(5,5,15,.97);opacity:0;visibility:hidden;transform:translateY(-14px);transition:opacity .3s,transform .3s,visibility .3s}
+  nav.menu-open ul{opacity:1;visibility:visible;transform:none}
+  nav li a{font-size:clamp(30px,9vw,44px);font-weight:800;letter-spacing:-.03em;padding:8px 0;display:inline-block;color:#fff}
+  nav li a::after{height:3px}
+}
+
+/* hero */
+#hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:clamp(28px,6vh,70px);z-index:2}
+#hero .role{font-family:var(--sans);font-style:normal;font-weight:800;font-size:clamp(14px,1.5vw,20px);color:#fff;margin-bottom:clamp(6px,1.5vh,14px);display:flex;gap:10px;align-items:center}
+#hero .role::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--coral)}
+#hero h1{font-size:clamp(54px,16.2vw,290px);letter-spacing:-.05em;line-height:.85;white-space:nowrap;text-align:center;margin-bottom:-.02em}
+#hero .row2{display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px;color:var(--mute);font-size:13px}
+.cue{display:flex;gap:10px;align-items:center;letter-spacing:.18em;text-transform:uppercase;font-size:11px}
+.cue::before{content:"";width:1px;height:34px;background:linear-gradient(var(--coral),transparent);animation:cue 1.8s infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+#hero .role,#hero h1,#hero .row2{opacity:0;transform:translateY(24px);transition:opacity 1s,transform 1s}
+body.ready #hero .role,body.ready #hero h1,body.ready #hero .row2{opacity:1;transform:none}
+body.ready #hero h1{transition-delay:.12s}body.ready #hero .row2{transition-delay:.3s}
+
+/* reveal */
+.rise{opacity:0;transform:translateY(60px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rise.in{opacity:1;transform:none}
+
+/* about */
+#about .wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(24px,5vw,80px);align-items:start}
+#about .h2{font-size:clamp(70px,16vw,250px);position:sticky;top:18vh}
+.card{background:linear-gradient(160deg,#101226,#080918);border:1px solid var(--line);border-radius:28px;padding:clamp(26px,4vw,56px)}
+#words{font-size:clamp(20px,2.3vw,32px);line-height:1.42;letter-spacing:-.015em;font-weight:600}
+#words p+p{margin-top:1.1em}
+#words span{opacity:.16;transition:opacity .35s,color .35s}
+#words span.on{opacity:1}
+#words span.hl.on{color:var(--coral)}
+@media(max-width:820px){#about .wrap{grid-template-columns:1fr}#about .h2{position:static}}
+
+/* skills */
+#skills h2{margin-bottom:clamp(36px,6vw,80px)}
+.rows{display:grid;gap:16px;margin:0 calc(-1*clamp(20px,5vw,72px))}
+.row{display:flex;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.track{display:flex;gap:14px;padding-right:14px;flex-shrink:0;animation:slide 40s linear infinite}
+.row.rev .track{animation-direction:reverse}
+.row:hover .track{animation-play-state:paused}
+@keyframes slide{to{transform:translateX(-100%)}}
+.tag{white-space:nowrap;padding:14px 28px;border:1px solid var(--line);border-radius:99px;font-size:clamp(16px,1.8vw,22px);font-weight:700;color:#dfe5f5;background:rgba(255,255,255,.025);transition:.25s}
+.tag:hover{border-color:var(--coral);color:#fff;background:rgba(255,90,69,.1)}
+
+/* services */
+#services h2{margin-bottom:clamp(30px,5vw,64px)}
+.srv{display:grid;grid-template-columns:70px 1.2fr 1.6fr 40px;gap:20px;align-items:center;padding:30px 24px;border-top:1px solid var(--line);transition:background .3s}
+.srv:last-child{border-bottom:1px solid var(--line)}
+.srv:hover{background:rgba(255,255,255,.07)}
+.srv .n{color:var(--mute);font-size:14px;font-weight:700}
+.srv h3{font-size:clamp(22px,3vw,40px);letter-spacing:-.03em;line-height:1.05}
+.srv p{color:var(--mute);font-size:16px;max-width:520px}
+.srv .ar{color:var(--coral);font-size:30px;line-height:1;transition:transform .3s;justify-self:end}
+.srv:hover .ar{transform:translateX(8px)}
+@media(max-width:820px){.srv{grid-template-columns:40px 1fr 28px;padding:24px 8px}.srv p{grid-column:2/3;grid-row:2}.srv .ar{grid-row:1;grid-column:3}}
+
+/* experience */
+#experience h2{margin-bottom:clamp(36px,6vw,80px)}
+.tl{position:relative;max-width:900px;margin-left:auto;padding-left:44px}
+.tl::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:1px;background:linear-gradient(var(--coral),rgba(255,255,255,.1))}
+.ev{position:relative;padding-bottom:46px}
+.ev::before{content:"";position:absolute;left:-44px;top:7px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:2px solid var(--coral)}
+.ev.cert::before{background:var(--coral)}
+.ev time{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--coral);font-weight:700}
+.ev h3{font-size:clamp(22px,2.6vw,34px);margin:8px 0 6px;letter-spacing:-.025em}
+.ev p{color:var(--mute);max-width:600px}
+@media(max-width:820px){.tl{margin-left:0}}
+
+/* projects */
+#projects h2{margin-bottom:clamp(40px,7vw,100px)}
+.proj{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,5vw,80px);align-items:center;margin-bottom:clamp(70px,10vw,150px)}
+.proj:nth-child(even) .art{order:2}
+.art{aspect-ratio:4/3;border-radius:26px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(120% 120% at 20% 0%,#1a1c3a,#090a18);position:relative}
+.art svg{width:100%;height:100%;display:block}
+.proj h3{font-size:clamp(38px,5.4vw,80px);line-height:.95}
+.proj h3 .it{display:block;font-size:1.05em;color:#b8c6e8;-webkit-text-fill-color:#b8c6e8}
+.proj p{color:var(--mute);margin:22px 0;max-width:460px;font-size:17px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags span{font-size:12px;padding:6px 14px;border:1px solid var(--line);border-radius:99px;color:#c4cde4}
+.more{display:inline-flex;margin-top:24px;gap:8px;font-weight:700;font-size:14px;color:var(--coral)}
+@media(max-width:820px){.proj{grid-template-columns:1fr}.proj:nth-child(even) .art{order:0}}
+
+/* play */
+#play h2{margin-bottom:14px}
+#play .sub{color:var(--mute);margin-bottom:34px}
+#gamewrap{position:relative;border:1px solid var(--line);border-radius:26px;overflow:hidden;background:#07081a;max-width:1000px;margin:0 auto}
+#game{display:block;width:100%;height:auto;touch-action:none;cursor:none;user-select:none;-webkit-user-select:none}
+
+/* contact */
+#contact{padding-bottom:50px}
+.open{display:inline-flex;align-items:center;gap:10px;padding:9px 18px;border:1px solid rgba(255,90,69,.45);border-radius:99px;font-size:13px;font-weight:700;color:#ffd1ca;background:rgba(255,90,69,.08);margin-bottom:34px}
+.open i{width:8px;height:8px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 0 rgba(255,90,69,.7);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(255,90,69,0)}100%{box-shadow:0 0 0 0 rgba(255,90,69,0)}}
+#contact h2{font-size:clamp(54px,11.5vw,190px);line-height:.92}
+#contact h2 span{display:block}
+#contact h2 .it{font-size:1.04em}
+.btns{display:flex;flex-wrap:wrap;gap:14px;margin:clamp(30px,4vw,56px) 0 30px}
+.btn{padding:17px 34px;border-radius:99px;font-weight:800;font-size:15px;transition:.25s;display:inline-flex;gap:10px;align-items:center}
+.btn.p{background:var(--coral);color:#fff}.btn.p:hover{transform:translateY(-3px);box-shadow:0 12px 34px rgba(255,90,69,.4)}
+.btn.s{border:1px solid rgba(255,255,255,.25)}.btn.s:hover{border-color:#fff;transform:translateY(-3px)}
+.mail{color:var(--mute);font-size:14px;margin-bottom:34px}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;padding:8px 14px}
+.links a{display:flex;justify-content:space-between;padding:20px 10px;border-bottom:1px solid var(--line);font-weight:700;transition:.25s}
+.links a:last-child{border-bottom:0}
+.links a:hover{color:var(--coral);padding-left:18px}
+.links a span{color:var(--coral)}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:70px;color:var(--mute);font-size:13px;flex-wrap:wrap;gap:14px}
+#top{padding:12px 22px;border:1px solid var(--line);border-radius:99px;color:#fff;font-weight:700;font-size:13px;transition:.25s}
+#top:hover{border-color:var(--coral);color:var(--coral)}
+
+.note{display:flex;gap:12px;align-items:center;margin-top:34px;padding-top:24px;border-top:1px solid var(--line);color:#ffd1ca;font-weight:700;font-size:15px}
+.note i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--coral);animation:pulse 1.8s infinite}
+.ev .tags{margin-top:14px}.ev .more{margin-top:12px}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;max-width:900px;margin:30px 0 0 auto}
+.acts h4{font-size:20px;margin-bottom:8px;letter-spacing:-.02em}.acts p{color:var(--mute);font-size:15px}.acts .card{padding:26px}
+.bl{list-style:none;margin:22px 0 20px;display:grid;gap:10px;color:#aab2c8;font-size:15.5px;max-width:520px}
+.bl li{position:relative;padding-left:22px}.bl li::before{content:"→";position:absolute;left:0;color:var(--coral)}
+.proj h3{font-size:clamp(34px,4.6vw,68px)}
+.demo{display:flex;flex-direction:column;justify-content:center;padding:24px;gap:18px}
+.demo svg{height:auto;max-height:55%}
+.ctl{display:grid;gap:12px}.rd{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);letter-spacing:.1em;text-transform:uppercase}
+.rd b{color:#fff;font-size:20px;letter-spacing:0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:9px;background:linear-gradient(90deg,#ff5a45 0 43%,#ffb347 43% 57%,#46d28a 57%);outline:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--coral);cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--coral);cursor:grab}
+.state{font-weight:800;font-size:clamp(20px,2.4vw,28px);letter-spacing:-.02em;color:#46d28a;transition:color .3s}
+.state.mild{color:#ffb347}.state.severe{color:var(--coral)}
+#flow .steps{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.st{position:relative;text-align:left;padding:18px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03);display:grid;gap:4px;transition:.3s}
+.st i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:rgba(255,255,255,.1)}
+.st b{font-size:18px}.st span{color:var(--mute);font-size:13px}
+.st.on{border-color:var(--coral);background:rgba(255,90,69,.1)}.st.on i{background:var(--coral)}
+.st.done{border-color:rgba(255,255,255,.25)}
+.lead{color:#c4cde4;font-size:clamp(17px,1.8vw,22px);max-width:640px;margin:28px 0 0}
+.links a span{color:var(--coral);font-size:14px}
+.art{aspect-ratio:auto}
+.art .shot{width:100%;height:100%;object-fit:cover;display:block}
+.art.vis{display:flex;flex-direction:column}
+.art.vis>img{width:100%;aspect-ratio:16/8;object-fit:cover;object-position:top;display:block;border-bottom:1px solid var(--line)}
+#ear>img{object-position:center}
+.demo-in{padding:18px 20px 20px;display:grid;gap:14px}
+.demo-in svg{width:100%;height:92px}
+#flow .steps{gap:8px}#flow .st{padding:11px 12px}#flow .st b{font-size:15px}#flow .st span{font-size:12px}
+.ev h3{line-height:1.12}
+@media(max-width:820px){
+  section{padding-top:64px;padding-bottom:64px}
+  #hero{padding-bottom:22px}
+  #hero .row2{margin-top:14px}.cue{display:none}
+  #hero .row2 span:first-child{font-size:12.5px;line-height:1.5}
+  .eyebrow{margin-bottom:14px}
+  #contact h2{line-height:1.02}
+  #contact h2 .it{line-height:1.05;padding:.04em 0}
+  .btns{display:grid;grid-template-columns:1fr 1fr}.btns .btn{justify-content:center;padding:16px 12px}.btns .btn:last-child{grid-column:1/-1}
+  .mail span{display:inline-block}
+  .links a{flex-wrap:wrap;gap:4px}
+  .foot{margin-top:44px}
+  .proj{margin-bottom:64px}
+  .demo-in svg{height:80px}
+  .tag{padding:11px 20px}
+  .art.vis>img{aspect-ratio:16/9}
+}
+@media(prefers-reduced-motion:reduce){.track{animation:none}.rise{transition:none;opacity:1;transform:none}}
+</style>
+</head>
+<body class="lock">
+
+<div id="prog"></div>
+<div id="photo"><img id="photoImg" alt="Anbumani M" decoding="async"></div>
+<canvas id="hc"></canvas>
+
+<div id="intro"><canvas id="ic"></canvas></div>
+<button id="skip" type="button">Skip intro</button>
+
+<nav>
+  <a class="logo" href="#hero" data-go="hero">Anbumani<i>.</i></a>
+  <button id="burger" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+  <ul id="links">
+    <li><a href="#about" data-go="about">About</a></li>
+    <li><a href="#skills" data-go="skills">Skills</a></li>
+    <li><a href="#services" data-go="services">Services</a></li>
+    <li><a href="#experience" data-go="experience">Experience</a></li>
+    <li><a href="#projects" data-go="projects">Projects</a></li>
+    <li><a href="#play" data-go="play">Play</a></li>
+    <li><a href="#contact" data-go="contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main>
+<section id="hero">
+  <div class="role">AI/ML Developer</div>
+  <h1 class="grad">PORTFOLIO</h1>
+  <div class="row2"><span>B.Tech IT · PSG College of Technology · <a href="Anbumani_M_Resume.pdf" target="_blank" rel="noopener" style="color:var(--coral)">Resume ↓</a></span><span class="cue">Scroll</span></div>
+</section>
+
+<section id="about">
+  <div class="wrap">
+    <h2 class="h2 grad rise">Intro</h2>
+    <div class="card rise">
+      <div id="words">
+        <p>I’m a B.Tech <b class="hl">Information Technology</b> graduate from PSG College of Technology, with skills in Java, Python, AI/ML and web development.</p>
+        <p>I build practical software and AI solutions, from a <b class="hl">multi-sensor driver-monitoring system</b> to SAP cloud applications.</p>
+        <p>I’m strongest in Python, machine learning and computer vision, backed by a solid grounding in databases, web development and problem-solving.</p>
+      </div>
+      <div class="note"><i></i>Open to full-time roles in AI/ML and software development</div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap"><div class="eyebrow">Toolbox</div><h2 class="h2 grad rise">Skills</h2></div>
+  <div class="rows" id="rows">
+    <div class="row" data-d="38"><div class="track"><span class="tag">Python</span><span class="tag">Java</span><span class="tag">SQL</span><span class="tag">JavaScript</span><span class="tag">PHP</span><span class="tag">Angular</span><span class="tag">HTML</span><span class="tag">CSS</span></div></div>
+    <div class="row rev" data-d="46"><div class="track"><span class="tag">Python for AI</span><span class="tag">Machine Learning</span><span class="tag">Deep Learning</span><span class="tag">Computer Vision</span><span class="tag">OpenCV</span><span class="tag">YOLOv5</span><span class="tag">Prediction Models</span></div></div>
+    <div class="row" data-d="34"><div class="track"><span class="tag">Generative AI</span><span class="tag">LLMs</span><span class="tag">ChatGPT</span><span class="tag">LangChain</span><span class="tag">LangGraph</span><span class="tag">RAG</span><span class="tag">Ollama</span><span class="tag">Pinecone</span><span class="tag">FastAPI</span></div></div>
+    <div class="row rev" data-d="42"><div class="track"><span class="tag">Git</span><span class="tag">GitHub</span><span class="tag">Docker</span><span class="tag">VS Code</span><span class="tag">XAMPP</span><span class="tag">Eclipse ADT</span><span class="tag">MS Excel</span><span class="tag">MySQL</span><span class="tag">SAP BTP</span><span class="tag">Teamwork</span><span class="tag">Problem Solving</span><span class="tag">Adaptability</span></div></div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="wrap">
+    <div class="eyebrow">Services</div>
+    <h2 class="h2 grad rise">What I <span class="it">can do</span></h2>
+    <div class="rise">
+      <div class="srv"><span class="n">01</span><h3>AI &amp; Machine Learning</h3><p>Prediction models, deep learning and automation built in Python.</p><span class="ar">→</span></div>
+      <div class="srv"><span class="n">02</span><h3>Agentic RAG &amp; LLM Apps</h3><p>LangChain, LangGraph and Ollama workflows grounded in your own documents.</p><span class="ar">→</span></div>
+      <div class="srv"><span class="n">03</span><h3>Computer Vision &amp; IoT</h3><p>Real-time detection with OpenCV, YOLOv5 and sensor-driven embedded systems.</p><span class="ar">→</span></div>
+      <div class="srv"><span class="n">04</span><h3>SAP ABAP Cloud Development</h3><p>RAP, CDS Views and Open SQL applications on SAP BTP.</p><span class="ar">→</span></div>
+      <div class="srv"><span class="n">05</span><h3>Full-Stack Web Applications</h3><p>Angular, PHP and MySQL interfaces with role-based dashboards.</p><span class="ar">→</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="wrap">
+    <div class="eyebrow">Journey</div>
+    <h2 class="h2 grad rise">Experience</h2>
+    <div class="tl rise">
+      <div class="ev"><time>Current</time><h3>AI/ML Intern · DsignzMedia</h3><p>Python for AI, prediction models, deep learning, computer vision, and generative AI tools such as LangChain, RAG and Ollama.</p><div class="tags"><span>Python</span><span>ML</span><span>Deep Learning</span><span>LLMs</span></div></div>
+      <div class="ev"><time>01/2026 — 06/2026</time><h3>SAP ABAP Cloud Intern · Mark9 Solutions, Coimbatore</h3><p>Hands-on training in SAP ABAP Cloud with Eclipse ADT and SAP BTP. Built apps with Object-Oriented ABAP, RAP, CDS Views and Open SQL, including a Smart Flight Logistics and Booking System.</p><div class="tags"><span>ABAP Cloud</span><span>RAP</span><span>CDS Views</span><span>SAP BTP</span></div></div>
+      <div class="ev cert"><time>Certification · 2026</time><h3>SAP Certified – Back-End Developer, ABAP Cloud</h3><p>SAP · Core ABAP principles, building simple applications with RAP, and Clean Core extensions in SAP S/4HANA.</p><a class="more" href="https://www.credly.com/badges/d758518a-35f9-48ae-b352-f0178bd6cca4" target="_blank" rel="noopener">Verify on Credly ↗</a></div>
+      <div class="ev cert"><time>Certification</time><h3>Core Java and SQL</h3><p>QSpiders, Coimbatore · Java OOP, Collections, Multithreading, Exception Handling, and SQL queries, joins, subqueries, indexing and transactions.</p></div>
+      <div class="ev"><time>2023 — 2026</time><h3>B.Tech Information Technology</h3><p>PSG College of Technology, Coimbatore</p></div>
+      <div class="ev"><time>2020 — 2023</time><h3>Diploma</h3><p>GRG Polytechnic College, Coimbatore</p></div>
+      <div class="ev"><time>2019 — 2020</time><h3>SSLC</h3><p>Mount Park Higher Secondary School, Kallakurichi</p></div>
+    </div>
+    <div class="acts rise">
+      <div class="card"><h4>IEEE Student Chapter</h4><p>PSG College of Technology — organized and coordinated technical events, workshops and engineering competitions.</p></div>
+      <div class="card"><h4>Endurance &amp; Fitness</h4><p>Strength training and marathon running, with a focus on discipline and continuous self-improvement.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap">
+    <div class="eyebrow">Selected</div>
+    <h2 class="h2 grad rise">Featured <span class="it">work</span></h2>
+
+    <article class="proj rise">
+      <div class="art vis" id="ear">
+        <img src="projects_img/drowsiness.png" alt="Driver drowsiness detection hardware: Raspberry Pi 4, Arduino and display" loading="lazy">
+        <div class="demo-in"><svg viewBox="0 0 400 190" aria-hidden="true"><defs><clipPath id="eyeClip"><path d="M30 95Q200 -10 370 95Q200 200 30 95Z"/></clipPath></defs><path d="M30 95Q200 -10 370 95Q200 200 30 95Z" fill="#e8edf8"/><g clip-path="url(#eyeClip)"><circle cx="200" cy="95" r="42" fill="#5b3b2a"/><circle cx="200" cy="95" r="19" fill="#05050F"/><circle cx="210" cy="85" r="6" fill="#fff"/><path id="lidTop" d="" fill="#2b2f58"/><path id="lidBot" d="" fill="#2b2f58"/></g><path d="M30 95Q200 -10 370 95Q200 200 30 95Z" fill="none" stroke="#9fb4dc" stroke-opacity=".7" stroke-width="3"/></svg>
+        <div class="ctl"><div class="rd"><span>Eye Aspect Ratio</span><b id="earv">0.32</b></div>
+        <input type="range" id="earr" min="0.05" max="0.40" step="0.01" value="0.32" aria-label="Eye Aspect Ratio">
+        <div class="state" id="earS">Normal</div></div></div>
+      </div>
+      <div><h3 class="grad">Driver Drowsiness<span class="it">Detection.</span></h3>
+        <ul class="bl"><li>Real-time monitoring with computer vision, IoT sensors and embedded systems.</li><li>YOLOv5 eye and yawn detection with EAR and PERCLOS metrics.</li><li>Sensor fusion: Raspberry Pi 4, Arduino Mega 2560, MPU6050, ECG, PPG and LDR.</li><li>Classifies Normal, Mild Drowsy or Severe Drowsy and triggers alerts.</li></ul>
+        <div class="tags"><span>Python</span><span>OpenCV</span><span>YOLOv5</span><span>IoT</span><span>Raspberry Pi</span></div>
+        <a class="more" href="https://github.com/Anbumani-M/Driver-Drowsiness-Detection" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+    </article>
+
+    <article class="proj rise">
+      <div class="art"><img class="shot" src="projects_img/hospital.png" alt="Hospital Management System" loading="lazy"></div>
+      <div><h3 class="grad">Hospital<span class="it">Management System.</span></h3>
+        <ul class="bl"><li>Web interfaces for patients, appointments, doctors and billing.</li><li>Role-based dashboards for patients, doctors and administrators.</li><li>Frontend connected to a MySQL database through PHP.</li><li>Appointment booking, medical history tracking and doctor schedules.</li></ul>
+        <div class="tags"><span>PHP</span><span>MySQL</span><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+        <a class="more" href="https://github.com/Anbumani-M/-Hospital-Management-System" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+    </article>
+
+    <article class="proj rise">
+      <div class="art vis" id="flow">
+        <img src="projects_img/rag.png" alt="Enterprise IT Support Agentic RAG Copilot interface" loading="lazy">
+        <div class="demo-in"><div class="steps">
+          <button type="button" class="st on" data-i="0"><i>1</i><b>Route</b><span>KB or direct</span></button>
+          <button type="button" class="st" data-i="1"><i>2</i><b>Retrieve</b><span>Pinecone KB</span></button>
+          <button type="button" class="st" data-i="2"><i>3</i><b>Grade</b><span>Good or weak</span></button>
+          <button type="button" class="st" data-i="3"><i>4</i><b>Answer</b><span>KB or web</span></button>
+        </div>
+        <div class="ctl"><div class="state" id="flowT"></div></div></div>
+      </div>
+      <div><h3 class="grad">Enterprise IT Support<span class="it">Agentic RAG Copilot.</span></h3>
+        <ul class="bl"><li>Searches a private knowledge base first and uses web search only when the evidence is weak.</li><li>LangGraph workflow that routes questions, grades evidence, rewrites weak queries and retries.</li><li>FastAPI backend with web interface, document upload and audit logging.</li></ul>
+        <div class="tags"><span>LangGraph</span><span>FastAPI</span><span>Pinecone</span><span>Tavily</span><span>RAG</span></div>
+        <a class="more" href="https://github.com/Anbumani-M/Enterprise-IT-Support-Agentic-RAG-Copilot" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+    </article>
+  </div>
+</section>
+
+<section id="play">
+  <div class="wrap">
+    <div class="eyebrow">Take a break</div>
+    <h2 class="h2 grad rise">Play</h2>
+    <p class="sub">Break the bricks. Move your mouse or finger to steer, click or tap to launch.</p>
+    <div id="gamewrap" class="rise"><canvas id="game"></canvas></div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="open rise"><i></i>Open to full-time roles</div>
+    <h2 class="grad rise"><span>Let’s build</span><span class="it coral">intelligent</span><span>systems.</span></h2>
+    <p class="lead rise">I’m looking to join a team that builds useful AI and software. Have a project in mind? Let’s connect.</p>
+    <div class="btns rise">
+      <a class="btn p" id="send" href="mailto:anbu10042005@gmail.com">Send email ↗</a>
+      <button class="btn s" id="copy" type="button">Copy email</button>
+      <a class="btn s" href="Anbumani_M_Resume.pdf" target="_blank" rel="noopener">Resume ↓</a>
+    </div>
+    <div class="mail">Or write to <span id="addr">anbu10042005@gmail.com</span> <span>· +91 6374988372</span></div>
+    <div class="card links rise">
+      <a href="mailto:anbu10042005@gmail.com">Email <span>anbu10042005@gmail.com ↗</span></a>
+      <a href="tel:+916374988372">Phone <span>+91 6374988372 ↗</span></a>
+      <a href="https://github.com/Anbumani-M" target="_blank" rel="noopener">GitHub <span>↗</span></a>
+      <a href="https://linkedin.com/in/anbumanimohanraj" target="_blank" rel="noopener">LinkedIn <span>↗</span></a>
+      <a href="Anbumani_M_Resume.pdf" target="_blank" rel="noopener">Resume <span>↗</span></a>
+    </div>
+    <div class="foot"><span>© 2026 Anbumani M. All rights reserved.</span><button id="top" type="button">Back to top ↑</button></div>
+  </div>
+</section>
+</main>
+
+<script>
+(()=>{
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), lerp=(a,b,t)=>a+(b-a)*t;
+const E={oc:t=>1-Math.pow(1-t,3),io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,
+  ob:t=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2)}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seen=false; try{seen=sessionStorage.getItem('anbu-intro')==='1'}catch(e){}
+
+/* ============ NAV / SCROLL ============ */
+const navEl=document.querySelector('nav'),burger=$('#burger');
+const setMenu=o=>{navEl.classList.toggle('menu-open',o);burger.setAttribute('aria-expanded',o);burger.setAttribute('aria-label',o?'Close menu':'Open menu')};
+burger.addEventListener('click',()=>setMenu(!navEl.classList.contains('menu-open')));
+addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+addEventListener('resize',()=>{if(innerWidth>820)setMenu(false)});
+$$('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();setMenu(false);const t=document.getElementById(a.dataset.go);if(t)t.scrollIntoView({behavior:'smooth'})}));
+$('#top').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+const secIds=['about','skills','services','experience','projects','play','contact'];
+const navA=Object.fromEntries($$('#links a').map(a=>[a.dataset.go,a]));
+function onScroll(){
+  const h=document.documentElement.scrollHeight-innerHeight;
+  document.querySelector('nav').classList.toggle('scrolled',scrollY>40);
+  $('#prog').style.transform=`scaleX(${h>0?cl(scrollY/h):0})`;
+  let cur='';
+  for(const id of secIds){const r=document.getElementById(id).getBoundingClientRect();if(r.top<innerHeight*.4)cur=id}
+  for(const id in navA)navA[id].classList.toggle('on',id===cur);
+  wordScroll();
+}
+addEventListener('scroll',onScroll,{passive:true});
+
+/* reveal on scroll */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+$$('.rise').forEach(el=>io.observe(el));
+
+/* word by word */
+const wordsEl=$('#words');
+$$('#words p').forEach(p=>{
+  const walk=(node,hl)=>{[...node.childNodes].forEach(n=>{
+    if(n.nodeType===3){const f=document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){f.append(w);return}
+        const s=document.createElement('span');s.textContent=w;if(hl)s.className='hl';f.append(s)});
+      n.replaceWith(f)}
+    else if(n.nodeType===1){walk(n,n.classList.contains('hl'))}})};
+  walk(p,false)});
+const wspans=$$('#words span');
+function wordScroll(){
+  const r=wordsEl.getBoundingClientRect();
+  const p=cl((innerHeight*.82-r.top)/(r.height+innerHeight*.1));
+  const n=Math.round(p*wspans.length);
+  wspans.forEach((s,i)=>s.classList.toggle('on',i<n));
+}
+
+/* skill marquee: duplicate tracks */
+$$('.row').forEach(r=>{const t=r.firstElementChild;t.style.animationDuration=r.dataset.d+'s';
+  // repeat content so a single track is wider than the viewport
+  const base=t.innerHTML;while(t.scrollWidth<innerWidth*1.1&&t.children.length<60)t.innerHTML+=base;
+  const c=t.cloneNode(true);c.setAttribute('aria-hidden','true');r.append(c)});
+
+/* contact buttons */
+const EMAIL='anbu10042005@gmail.com';
+$('#copy').addEventListener('click',async e=>{
+  const b=e.currentTarget;
+  try{await navigator.clipboard.writeText(EMAIL);b.textContent='Copied ✓'}
+  catch(err){const r=document.createRange();r.selectNodeContents($('#addr'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Press Ctrl+C'}
+  setTimeout(()=>b.textContent='Copy email',2000)});
+
+/* ============ PORTRAIT PARTICLES ============ */
+const hc=$('#hc'),hx=hc.getContext('2d');
+const photo=$('#photo'),photoImg=$('#photoImg');let portraitSrc='',cleared=false,HW=0,HH=0,HD=1,P=[],box={x:0,y:0,w:0,h:0},aspect=.8,mouse={x:-9999,y:-9999},gat0=-1,mobile=innerWidth<720;
+function sizeHero(){
+  HD=Math.min(devicePixelRatio||1,2);HW=innerWidth;HH=innerHeight;mobile=HW<720;
+  hc.width=HW*HD;hc.height=HH*HD;hx.setTransform(HD,0,0,HD,0,0);
+  let h=HH*(mobile?.66:.88),w=h*aspect;if(w>HW*.96){w=HW*.96;h=w/aspect}
+  box={w,h,x:(HW-w)/2,y:mobile?HH*.1:HH*.07};
+  photo.style.left=box.x+'px';photo.style.top=box.y+'px';photo.style.width=box.w+'px';photo.style.height=box.h+'px';
+  for(const p of P){p.tx=box.x+p.nx*box.w;p.ty=box.y+p.ny*box.h;p.r=cl(box.h/520,.6,1.5)*p.k;if(!p.live&&gat0<0){p.sx=Math.random()*HW;p.sy=Math.random()*HH}}
+}
+function fallbackPortrait(){ // simple lit head-and-shoulders silhouette, used until anbu_portrait.jpg is available
+  const W=240,H=300,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#000';x.fillRect(0,0,W,H);
+  let g=x.createRadialGradient(100,110,10,120,130,110);g.addColorStop(0,'#fff');g.addColorStop(.6,'#aab');g.addColorStop(1,'#333');
+  x.fillStyle=g;x.beginPath();x.ellipse(120,120,60,76,0,0,7);x.fill();
+  g=x.createLinearGradient(0,210,0,300);g.addColorStop(0,'#bbc');g.addColorStop(1,'#222');
+  x.fillStyle=g;x.beginPath();x.moveTo(10,300);x.quadraticCurveTo(20,215,95,200);x.lineTo(145,200);x.quadraticCurveTo(220,215,230,300);x.fill();
+  return x.getImageData(0,0,W,H);
+}
+function loadPortrait(){return new Promise(res=>{
+  const im=new Image();
+  im.onload=()=>{portraitSrc=im.src;try{
+      const W=260,H=Math.round(W*im.naturalHeight/im.naturalWidth),c=document.createElement('canvas');c.width=W;c.height=H;
+      const x=c.getContext('2d');x.drawImage(im,0,0,W,H);res(x.getImageData(0,0,W,H));
+    }catch(e){console.warn('Portrait pixels unreadable (open via a local server, not file://). Using fallback.',e);res(fallbackPortrait())}};
+  const srcs=['anbu_portrait.png','anbu_portrait.jpg','image.png'];let si=0;im.onerror=()=>{if(++si<srcs.length)im.src=srcs[si];else{console.warn('portrait not found — using placeholder');res(fallbackPortrait())}};im.src=srcs[0];
+})}
+function buildParticles(img){
+  const W=img.width,H=img.height;aspect=W/H;
+  const L=new Float32Array(W*H),Gr=new Uint8Array(W*H);
+  for(let i=0;i<W*H;i++){const r=img.data[i*4],g=img.data[i*4+1],b=img.data[i*4+2];
+    L[i]=(.2126*r+.7152*g+.0722*b)/255;Gr[i]=(g>r+10&&g>b+10)?1:0} // Gr = green plant pixels, dropped
+  // background level = median of the top rows and right edge
+  const bgv=[];for(let x=0;x<W;x++)for(let y=0;y<4;y++)bgv.push(L[y*W+x]);for(let y=0;y<H;y++)bgv.push(L[y*W+W-3]);
+  bgv.sort((p,q)=>p-q);const bgL=bgv[bgv.length>>1];
+  // flood-fill the backdrop inward from the border; everything it can't reach is the subject
+  const bgm=new Uint8Array(W*H),stack=[],ok=(i,from)=>!bgm[i]&&(Gr[i]||(Math.abs(L[i]-L[from])<.05&&Math.abs(L[i]-bgL)<.22));
+  const seed=i=>{if(!bgm[i]&&(Gr[i]||Math.abs(L[i]-bgL)<.22)){bgm[i]=1;stack.push(i)}};
+  for(let x=0;x<W;x++){seed(x);seed((H-1)*W+x)}for(let y=0;y<H;y++){seed(y*W);seed(y*W+W-1)}
+  const dark=bgL<.15; // photo already on a black backdrop: brightness alone decides the dots
+  while(!dark&&stack.length){const i=stack.pop(),x=i%W,y=(i/W)|0;
+    if(x>0&&ok(i-1,i)){bgm[i-1]=1;stack.push(i-1)}if(x<W-1&&ok(i+1,i)){bgm[i+1]=1;stack.push(i+1)}
+    if(y>0&&ok(i-W,i)){bgm[i-W]=1;stack.push(i-W)}if(y<H-1&&ok(i+W,i)){bgm[i+W]=1;stack.push(i+W)}}
+  const fl=[];for(let i=0;i<W*H;i++)if(dark?L[i]>.04:!bgm[i])fl.push(L[i]);fl.sort((p,q)=>p-q);
+  const lo=fl[(fl.length*.04)|0]||0,hi=fl[(fl.length*.985)|0]||1;
+  const w=new Float32Array(W*H);let sum=0;const ss=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)};
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+    const i=y*W+x,nx=x/W,ny=y/H;if(!dark&&bgm[i])continue;
+    // relit look: bright skin & shirt, dark hair/suit stay sparse, rim light on edges
+    const tone=(dark?0:.1)+(dark?1:.9)*Math.pow(cl((L[i]-lo)/(hi-lo+1e-6)),.75);
+    const edge=Math.min(1,(Math.abs(L[i+1]-L[i-1])+Math.abs(L[i+W]-L[i-W]))*4)*.5;
+    const key=.7+.5*(1-ny);                       // key light from above
+    const m=(1-ss(.84,1,Math.abs(nx-.5)*2))*ss(0,.02,ny)*(1-ss(.8,1,ny)*.9);
+    const v=Math.max(tone*key,edge)*m;w[i]=v;sum+=v}
+  const N=mobile?4200:8000,K=N/(sum||1);P=[];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    if(Math.random()<K*w[y*W+x]){
+      P.push({nx:(x+Math.random())/W,ny:(y+Math.random())/H,tx:0,ty:0,x:0,y:0,vx:0,vy:0,sx:0,sy:0,
+        ph:Math.random()*6.28,k:.7+Math.random()*.7,r:1,live:false,delay:Math.random()*.6,
+        dx:(Math.random()-.5)*620,dy:-60-Math.random()*520,sw:(Math.random()-.5)*260,sv:(Math.random()-.5)*260})}}
+  sizeHero();
+}
+let heroReady=false;
+function heroLoop(now){
+  requestAnimationFrame(heroLoop);
+  const t=now/1000,hh=document.getElementById('hero').offsetHeight||HH;
+  const op=1-cl((scrollY-hh*.2)/(hh*.5));
+  hc.style.opacity=op;
+  const gt0=gat0<0?0:t-gat0;
+  photo.style.opacity=(portraitSrc&&heroReady&&gat0>=0&&gt0>1.9)?op:0;
+  photo.style.transform='translateY('+(scrollY*.12)+'px)';
+  if(!heroReady||gat0<0||op<=.01||gt0>3.1){if(gt0>3.1&&!cleared){hx.clearRect(0,0,HW,HH);cleared=true}return}
+  const s=cl(scrollY/(hh*.9)),se=s*s*(3-2*s),gt=t-gat0;
+  hx.clearRect(0,0,HW,HH);
+  {const gx=box.x+box.w*.5,gy=box.y+box.h*.28,gr=box.h*.55,gg=hx.createRadialGradient(gx,gy,0,gx,gy,gr);
+   gg.addColorStop(0,'rgba(190,205,235,'+(.16*(1-se)*cl(gt/1.5))+')');gg.addColorStop(1,'rgba(190,205,235,0)');hx.fillStyle=gg;hx.fillRect(0,0,HW,HH)}
+  const buckets=[[],[],[],[]],R=95,R2=R*R;
+  for(const p of P){
+    let x,y,a;
+    const hxp=p.tx+p.dx*se+Math.sin(t*.6+p.ph)*10*se,hyp=p.ty+p.dy*se+Math.cos(t*.5+p.ph)*10*se;
+    if(!p.live){
+      const e=E.io(cl((gt-.55-p.delay)/1.3));
+      a=cl(gt/.5)*(.35+.65*e);
+      x=lerp(p.sx,p.tx,e)+Math.sin(e*Math.PI)*p.sw+(1-e)*Math.sin(t+p.ph)*8;
+      y=lerp(p.sy,p.ty,e)+Math.sin(e*Math.PI)*p.sv+(1-e)*Math.cos(t+p.ph)*8;
+      if(e>=1){p.live=true;p.x=x;p.y=y;p.vx=p.vy=0}
+    }else{
+      const dx=p.x-mouse.x,dy=p.y-mouse.y,d2=dx*dx+dy*dy;
+      if(d2<R2){const d=Math.sqrt(d2)||1,f=Math.pow(1-d/R,2)*16;p.vx+=dx/d*f;p.vy+=dy/d*f}
+      p.vx+=(hxp-p.x)*.07;p.vy+=(hyp-p.y)*.07;p.vx*=.8;p.vy*=.8;p.x+=p.vx;p.y+=p.vy;
+      x=p.x;y=p.y;a=1}
+    const shimmer=.62+.38*Math.sin(t*1.8+p.ph*3);
+    a*=shimmer*(1-se*.85)*(portraitSrc?1-cl((gt-1.9)/.9):1);
+    if(a<.04)continue;
+    buckets[Math.min(3,(a*4)|0)].push(x,y,p.r*(.85+.25*shimmer));
+  }
+  hx.fillStyle='#fff';
+  for(let b=0;b<4;b++){const arr=buckets[b];if(!arr.length)continue;
+    hx.globalAlpha=(b+1)/4*.95;hx.beginPath();
+    for(let i=0;i<arr.length;i+=3){hx.moveTo(arr[i]+arr[i+2],arr[i+1]);hx.arc(arr[i],arr[i+1],arr[i+2],0,6.283)}
+    hx.fill()}
+  hx.globalAlpha=1;
+}
+addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY},{passive:true});
+addEventListener('pointerleave',()=>{mouse.x=mouse.y=-9999});
+document.addEventListener('mouseleave',()=>{mouse.x=mouse.y=-9999});
+addEventListener('resize',()=>{sizeHero();setupIntro();wspans.length&&wordScroll()});
+
+/* ============ INTRO ============ */
+const introEl=$('#intro'),ic=$('#ic'),ictx=ic.getContext('2d'),skipBtn=$('#skip');
+const T={dotEnd:1.7,bar:1.75,land:2.25,spin:2.55,fling:2.75,fly:4.55,morph:5.5,move:6.7,tag:7.0,dust:7.9,done:10.4};
+let IW,IH,fs,capH,cx,cy,baseY,xA,xB,bw,dr,gap,L0,dotCY,restCY,R_,fontStr;
+function setupIntro(){
+  const D=Math.min(devicePixelRatio||1,2);IW=innerWidth;IH=innerHeight;
+  ic.width=IW*D;ic.height=IH*D;ictx.setTransform(D,0,0,D,0,0);
+  fs=Math.min(IW/8,IH/3.4,170);fontStr=`800 ${fs}px "Plus Jakarta Sans",system-ui,sans-serif`;ictx.font=fontStr;
+  capH=fs*.72;cx=IW/2;cy=IH/2;baseY=cy+capH/2;
+  const ls=fs*.03;
+  const lay=w=>{const ws=[...w].map(c=>ictx.measureText(c).width),tot=ws.reduce((a,b)=>a+b,0)+ls*(ws.length-1);let x=cx-tot/2;return ws.map(v=>{const c=x+v/2;x+=v+ls;return c})};
+  xA=lay('ANBUMANI');xB=lay('PORTFOLIO');
+  bw=fs*.14;dr=bw*.56;gap=dr*1.1;L0=capH*.58;dotCY=baseY-dr;restCY=baseY-2*dr-gap-L0/2;R_=dotCY-restCY;
+}
+function dotState(t){
+  const g=baseY,segs=[[.46,110],[.32,40],[.2,13]];let cyy=g-dr;
+  const imp=[[.55,.38],[1.01,.22],[1.33,.12],[1.53,.06]];
+  if(t<.55){const u=t/.55;cyy=lerp(-60,g-dr,u*u)}
+  else{let st=.55;for(const [d,h] of segs){if(t<st+d){const u=(t-st)/d;cyy=g-dr-h*4*u*(1-u);break}st+=d}}
+  let sq=0;for(const [ti,si] of imp){const q=1-Math.abs(t-ti)/.09;if(q>0)sq=Math.max(sq,si*q)}
+  const q=1-Math.abs(t-T.land)/.14;if(q>0)sq=Math.max(sq,.14*q);
+  return {y:cyy+dr*sq,sx:1+sq*.9,sy:1-sq};
+}
+function barState(t){
+  if(t<T.bar)return null;
+  if(t<T.land){const u=(t-T.bar)/(T.land-T.bar);return{x:cx,y:lerp(-90,restCY,u*u),rot:0,len:L0}}
+  if(t<T.spin)return{x:cx,y:restCY,rot:0,len:L0};
+  if(t<T.fly){const u=(t-T.spin)/(T.fly-T.spin),th=4*Math.PI*E.io(u);
+    return{x:cx+R_*Math.sin(th),y:dotCY-R_*Math.cos(th),rot:th,len:L0}}
+  const u=cl((t-T.fly)/.75),e=E.io(u);
+  return{x:lerp(cx,xA[7],e),y:lerp(dotCY-R_,baseY-capH/2,e)-Math.sin(Math.PI*u)*capH*.55,rot:0,len:lerp(L0,capH,e)};
+}
+function glow(c,b){c.shadowColor='rgba(255,255,255,.75)';c.shadowBlur=b}
+function drawBar(c,b,sx){
+  c.save();c.translate(b.x,b.y);c.rotate(b.rot);c.scale(sx||1,1);glow(c,18);c.fillStyle='#fff';
+  c.beginPath();c.roundRect(-bw/2,-b.len/2,bw,b.len,bw*.32);c.fill();c.restore();
+}
+function drawChar(c,ch,x,sx,sy,rot,alpha){
+  c.save();c.globalAlpha=alpha;c.translate(x,baseY-capH/2);c.rotate(rot);c.scale(sx,sy);
+  c.font=fontStr;c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#fff';glow(c,7);
+  c.fillText(ch,0,capH/2);c.restore();
+}
+function drawIntro(t){
+  const c=ictx;c.clearRect(0,0,IW,IH);c.save();
+  const shift=E.io(cl((t-T.move)/.8))*IH*.09;c.translate(0,shift);
+  const A='ANBUMANI',B='PORTFOLIO',bs=barState(t),dot=dotState(t);
+  // dot
+  const dotA=t<T.fly?1:1-cl((t-T.fly)/.5);
+  if(dotA>0){c.save();c.globalAlpha=dotA;glow(c,26);c.fillStyle='#fff';c.beginPath();c.ellipse(cx,dot.y,dr*dot.sx,dr*dot.sy,0,0,7);c.fill();c.restore()}
+  // letters 0..6 flung out, then morph
+  const mt=t-T.morph;
+  for(let i=0;i<8;i++){
+    const m=mt>0?cl((mt-i*.1)/.4):0;
+    if(i===7){ // the bar *is* the final I
+      if(!bs)continue;
+      if(m<=0){drawBar(c,bs)}
+      else{const x=lerp(xA[7],xB[7],E.io(m)),sx=Math.abs(Math.cos(Math.PI*m));
+        if(m<.5)drawBar(c,{...bs,x},sx);else drawChar(c,B[7],x,sx,1,0,1)}
+      continue}
+    const tk=T.fling+i*.22,u=cl((t-tk)/.65);if(u<=0)continue;
+    const e=E.oc(u),eb=E.ob(u);
+    let x=lerp(cx,xA[i],e),y=lerp(dotCY-baseY+capH/2,0,e),rot=(1-e)*(i%2?-3.2:3.2),sc=.2+.8*Math.min(1.08,eb),al=Math.min(1,u*4);
+    if(m>0){x=lerp(xA[i],xB[i],E.io(m));y=0;rot=0;sc=1;al=1;
+      const sx=Math.abs(Math.cos(Math.PI*m));drawChar(c,m<.5?A[i]:B[i],x,sx,1,0,1);continue}
+    c.save();c.translate(0,y);drawChar(c,A[i],x,sc,sc,rot,al);c.restore();
+  }
+  if(mt>0){const m=cl((mt-8*.1)/.4);if(m>0)drawChar(c,B[8],xB[8],E.ob(m),E.ob(m),0,m)}
+  // tagline
+  const ta=E.oc(cl((t-T.tag)/.8));
+  if(ta>0){c.save();c.globalAlpha=ta;c.font=`italic 400 ${fs*.42}px "Instrument Serif",Georgia,serif`;c.textAlign='center';c.fillStyle='#b8c6e8';
+    c.fillText('AI/ML Developer',cx,baseY+fs*.78+(1-ta)*14);c.restore()}
+  c.restore();
+}
+let introStart=0,off=0,dustOn=false,introDone=false;
+function startDust(){
+  if(dustOn)return;dustOn=true;skipBtn.classList.add('gone');
+  introEl.classList.add('clear');ic.classList.add('fade');
+  gat0=performance.now()/1000;heroReady=true;
+}
+function finishIntro(){
+  if(introDone)return;introDone=true;introEl.remove();skipBtn.remove();
+  document.body.classList.remove('lock');document.body.classList.add('ready');
+  try{sessionStorage.setItem('anbu-intro','1')}catch(e){}
+  onScroll();
+}
+function introLoop(now){
+  if(introDone)return;
+  const t=(now-introStart)/1000+off;
+  if(t>=T.dust)startDust();
+  if(t<T.dust+.9)drawIntro(Math.min(t,T.dust+.9));
+  if(t>=T.dust+1.7&&!document.body.classList.contains('ready'))document.body.classList.add('ready');
+  if(t>=T.done)finishIntro();else requestAnimationFrame(introLoop);
+}
+skipBtn.addEventListener('click',()=>{const t=(performance.now()-introStart)/1000+off;if(t<T.dust)off+=T.dust-t});
+
+/* ============ BOOT ============ */
+async function boot(){
+  const fontP=Promise.race([Promise.all([document.fonts.load('800 100px "Plus Jakarta Sans"'),document.fonts.load('italic 400 100px "Instrument Serif"')]),new Promise(r=>setTimeout(r,2200))]).catch(()=>{});
+  const [img]=await Promise.all([loadPortrait(),fontP]);
+  buildParticles(img);if(portraitSrc){photoImg.onerror=()=>{photoImg.onerror=null;photoImg.style.mixBlendMode='lighten';photoImg.src=portraitSrc};photoImg.src='anbu_cutout.png';sizeHero()}
+  requestAnimationFrame(heroLoop);
+  if(reduce||seen){ // already seen this visit (or reduced motion): straight to hero
+    introEl.classList.add('clear');ic.style.display='none';skipBtn.classList.add('gone');
+    gat0=performance.now()/1000-1.6;heroReady=true;dustOn=true;
+    setTimeout(()=>{introDone=true;introEl.remove();skipBtn.remove();document.body.classList.remove('lock');document.body.classList.add('ready');onScroll()},400);
+    return}
+  setupIntro();introStart=performance.now();requestAnimationFrame(introLoop);
+}
+boot();
+onScroll();
+
+
+/* EAR slider */
+const earr=$('#earr');
+function earUpdate(){
+  const v=+earr.value,open=cl(v/.34)*54; // eyelid opening (px) — fully open around EAR 0.32+
+  $('#earv').textContent=v.toFixed(2);
+  const t=(95-2*open).toFixed(1),bt=(95+2*open).toFixed(1);
+  $('#lidTop').setAttribute('d',`M0 0H400V95H370Q200 ${t} 30 95H0Z`);
+  $('#lidBot').setAttribute('d',`M0 190H400V95H370Q200 ${bt} 30 95H0Z`);
+  const st=$('#earS'),k=v>=.25?0:v>=.20?1:2;
+  st.className='state'+(k===1?' mild':k===2?' severe':'');
+  st.textContent=['Normal — EAR ≥ 0.25','Mild Drowsy — 0.20 to < 0.25','Severe Drowsy — EAR < 0.20 ⚠'][k];
+}
+earr.addEventListener('input',earUpdate);earUpdate();
+/* RAG flow */
+const flowTxt=['Route: the question goes to the private knowledge base, or is answered directly.','Retrieve: matching chunks are pulled from the Pinecone knowledge base.','Grade: evidence is judged good or weak. Weak → rewrite the query and retry.','Answer: from the KB when evidence is good; Tavily web search only when it stays weak.'];
+let fi=0,ft;const steps=$$('#flow .st');
+function setFlow(i){fi=i;steps.forEach((s,k)=>{s.classList.toggle('on',k===i);s.classList.toggle('done',k<i)});$('#flowT').textContent=flowTxt[i];$('#flowT').style.fontSize='15px'}
+steps.forEach(s=>s.addEventListener('click',()=>{clearInterval(ft);setFlow(+s.dataset.i)}));
+setFlow(0);ft=setInterval(()=>setFlow((fi+1)%4),2600);
+
+/* ============ BRICK BREAKER ============ */
+const G5={A:'01110100011111110001 10001',N:'1000111001101011001110001',B:'1111010001111101000111110',U:'1000110001100011000101110',
+  I:'1111100100001000010011111',L:'1000010000100001000011111',D:'1111010001100011000111110',S:'0111110000011100000111110'};
+const gc=$('#game'),g=gc.getContext('2d');
+let GW,GH,bricks,paddle,ball,lives,score,state,lastLayout='',px=0,gcur=false;
+function glyph(ch){return G5[ch].replace(/\s/g,'')}
+function layoutBricks(lines){
+  const cols=Math.max(...lines.map(l=>[...l].reduce((a,c)=>a+(c===' '?3:5)+1,-1)));
+  const cell=Math.min(GW*.88/cols,16),sz=cell*.84,out=[];
+  let y=GH*.12;
+  for(const line of lines){
+    const wCols=[...line].reduce((a,c)=>a+(c===' '?3:5)+1,-1);let x=(GW-wCols*cell)/2;
+    for(const ch of line){
+      if(ch===' '){x+=4*cell;continue}
+      const m=glyph(ch);
+      for(let r=0;r<5;r++)for(let c=0;c<5;c++)if(m[r*5+c]==='1')out.push({x:x+c*cell+(cell-sz)/2,y:y+r*cell+(cell-sz)/2,s:sz,alive:true});
+      x+=6*cell}
+    y+=6.5*cell}
+  return out;
+}
+function initGame(){
+  const small=innerWidth<700;
+  GW=small?480:960;GH=small?620:560;gc.width=GW;gc.height=GH;
+  bricks=layoutBricks(small?['ANBU','BUILDS','AI']:['ANBU BUILDS AI']);
+  paddle={w:small?96:120,h:12,y:GH-34,x:GW/2};
+  lives=3;score=0;state='ready';resetBall();lastLayout=small?'s':'l';
+}
+function resetBall(){ball={x:paddle.x,y:paddle.y-9,r:6,vx:0,vy:0,sp:small()?330:420};state='ready'}
+function small(){return GW<600}
+function launch(){const a=(Math.random()*.6-.3);ball.vx=Math.sin(a)*ball.sp;ball.vy=-Math.cos(a)*ball.sp;state='play'}
+function pointerX(e){const r=gc.getBoundingClientRect();return (e.clientX-r.left)*GW/r.width}
+gc.addEventListener('pointermove',e=>{px=pointerX(e);gcur=true});
+gc.addEventListener('pointerdown',e=>{px=pointerX(e);gc.setPointerCapture&&gc.setPointerCapture(e.pointerId);
+  if(state==='ready')launch();else if(state==='won'||state==='over')initGame()});
+function step(dt){
+  paddle.x=cl(px||paddle.x,paddle.w/2,GW-paddle.w/2);
+  if(state==='ready'){ball.x=paddle.x;ball.y=paddle.y-ball.r-paddle.h/2;return}
+  if(state!=='play')return;
+  const n=4;
+  for(let k=0;k<n;k++){
+    ball.x+=ball.vx*dt/n;ball.y+=ball.vy*dt/n;
+    if(ball.x<ball.r){ball.x=ball.r;ball.vx=Math.abs(ball.vx)}
+    if(ball.x>GW-ball.r){ball.x=GW-ball.r;ball.vx=-Math.abs(ball.vx)}
+    if(ball.y<ball.r){ball.y=ball.r;ball.vy=Math.abs(ball.vy)}
+    // paddle
+    if(ball.vy>0&&ball.y+ball.r>=paddle.y-paddle.h/2&&ball.y-ball.r<=paddle.y+paddle.h/2&&Math.abs(ball.x-paddle.x)<=paddle.w/2+ball.r){
+      const rel=cl((ball.x-paddle.x)/(paddle.w/2),-1,1),ang=rel*1.1;
+      ball.vx=Math.sin(ang)*ball.sp;ball.vy=-Math.cos(ang)*ball.sp;ball.y=paddle.y-paddle.h/2-ball.r}
+    // bricks
+    for(const b of bricks){if(!b.alive)continue;
+      const cx_=cl(ball.x,b.x,b.x+b.s),cy_=cl(ball.y,b.y,b.y+b.s),dx=ball.x-cx_,dy=ball.y-cy_;
+      if(dx*dx+dy*dy<ball.r*ball.r){
+        b.alive=false;score++;
+        if(Math.abs(dx)>Math.abs(dy))ball.vx=Math.abs(ball.vx)*(dx<0?-1:1);else ball.vy=Math.abs(ball.vy)*(dy<0?-1:1);
+        ball.sp=Math.min(ball.sp*1.004,small()?460:620);const m=Math.hypot(ball.vx,ball.vy);ball.vx*=ball.sp/m;ball.vy*=ball.sp/m;
+        break}}
+    if(ball.y>GH+ball.r){lives--;if(lives<=0)state='over';else resetBall();break}
+  }
+  if(bricks.every(b=>!b.alive))state='won';
+}
+function drawGame(){
+  g.clearRect(0,0,GW,GH);g.fillStyle='#07081a';g.fillRect(0,0,GW,GH);
+  g.fillStyle='#fff';for(const b of bricks)if(b.alive)g.fillRect(b.x,b.y,b.s,b.s);
+  // paddle
+  g.fillStyle='#FF5A45';g.shadowColor='rgba(255,90,69,.6)';g.shadowBlur=14;
+  g.beginPath();g.roundRect(paddle.x-paddle.w/2,paddle.y-paddle.h/2,paddle.w,paddle.h,6);g.fill();
+  g.beginPath();g.arc(ball.x,ball.y,ball.r,0,7);g.fill();g.shadowBlur=0;
+  // hud
+  for(let i=0;i<3;i++){g.globalAlpha=i<lives?1:.2;g.fillStyle='#FF5A45';g.beginPath();g.arc(24+i*20,GH-18-0,5,0,7);g.fill()}
+  g.globalAlpha=1;g.fillStyle='#8b93ab';g.font='600 14px "Plus Jakarta Sans",sans-serif';g.textAlign='right';
+  g.fillText(`${score} / ${bricks.length}`,GW-20,GH-14);
+  g.textAlign='center';
+  if(state==='ready'){g.fillStyle='#cfd6ea';g.fillText('Click or tap to launch',GW/2,GH*.62)}
+  if(state==='won'||state==='over'){
+    g.fillStyle='rgba(5,5,15,.72)';g.fillRect(0,0,GW,GH);
+    g.fillStyle='#fff';g.font='800 44px "Plus Jakarta Sans",sans-serif';g.fillText(state==='won'?'You cleared it.':'Game over',GW/2,GH/2-6);
+    g.fillStyle='#FF5A45';g.font='600 16px "Plus Jakarta Sans",sans-serif';g.fillText('Click or tap to play again',GW/2,GH/2+30)}
+}
+let gLast=0,gVisible=false;
+new IntersectionObserver(es=>{gVisible=es[0].isIntersecting;if(gVisible){gLast=performance.now();requestAnimationFrame(gLoop)}}).observe(gc);
+function gLoop(now){
+  if(!gVisible)return;requestAnimationFrame(gLoop);
+  const dt=Math.min(.033,(now-gLast)/1000);gLast=now;step(dt);drawGame();
+}
+initGame();
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const s=innerWidth<700?'s':'l';if(s!==lastLayout&&state!=='play')initGame()},250)});
+})();
+</script>
+</body>
+</html>
