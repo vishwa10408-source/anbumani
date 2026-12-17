@@ -472,14 +472,14 @@ $('#copy').addEventListener('click',async e=>{
 
 /* ============ PORTRAIT PARTICLES ============ */
 const hc=$('#hc'),hx=hc.getContext('2d');
-const photo=$('#photo'),photoImg=$('#photoImg');let portraitSrc='',cleared=false,HW=0,HH=0,HD=1,P=[],box={x:0,y:0,w:0,h:0},aspect=.8,mouse={x:-9999,y:-9999},gat0=-1,mobile=innerWidth<720;
+const photo=$('#photo'),photoImg=$('#photoImg');let portraitSrc='',cleared=false,HW=0,HH=0,HD=1,P=[],box={x:0,y:0,w:0,h:0},aspect=.8,mouse={x:-9999,y:-9999},gat0=null,mobile=innerWidth<720;
 function sizeHero(){
   HD=Math.min(devicePixelRatio||1,2);HW=innerWidth;HH=innerHeight;mobile=HW<720;
   hc.width=HW*HD;hc.height=HH*HD;hx.setTransform(HD,0,0,HD,0,0);
   let h=HH*(mobile?.66:.88),w=h*aspect;if(w>HW*.96){w=HW*.96;h=w/aspect}
   box={w,h,x:(HW-w)/2,y:mobile?HH*.1:HH*.07};
   photo.style.left=box.x+'px';photo.style.top=box.y+'px';photo.style.width=box.w+'px';photo.style.height=box.h+'px';
-  for(const p of P){p.tx=box.x+p.nx*box.w;p.ty=box.y+p.ny*box.h;p.r=cl(box.h/520,.6,1.5)*p.k;if(!p.live&&gat0<0){p.sx=Math.random()*HW;p.sy=Math.random()*HH}}
+  for(const p of P){p.tx=box.x+p.nx*box.w;p.ty=box.y+p.ny*box.h;p.r=cl(box.h/520,.6,1.5)*p.k;if(!p.live&&gat0===null){p.sx=Math.random()*HW;p.sy=Math.random()*HH}}
 }
 function fallbackPortrait(){ // simple lit head-and-shoulders silhouette, used until anbu_portrait.jpg is available
   const W=240,H=300,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
@@ -543,10 +543,10 @@ function heroLoop(now){
   const t=now/1000,hh=document.getElementById('hero').offsetHeight||HH;
   const op=1-cl((scrollY-hh*.2)/(hh*.5));
   hc.style.opacity=op;
-  const gt0=gat0<0?0:t-gat0;
-  photo.style.opacity=(portraitSrc&&heroReady&&gat0>=0&&gt0>1.9)?op:0;
+  const gt0=gat0===null?0:t-gat0;
+  photo.style.opacity=(portraitSrc&&heroReady&&gat0!==null&&gt0>1.9)?op:0;
   photoFx(op);
-  if(!heroReady||gat0<0||op<=.01||gt0>3.1){
+  if(!heroReady||gat0===null||op<=.01||gt0>3.1){
     if(op>.01&&(sparks.length||sparksDrawn)){hx.clearRect(0,0,HW,HH);paintSparks();sparksDrawn=sparks.length>0}
     else if(!cleared||(sparksDrawn&&op<=.01)){hx.clearRect(0,0,HW,HH);cleared=true;sparksDrawn=false;sparks.length=0}
     return}
@@ -689,7 +689,7 @@ async function boot(){
   requestAnimationFrame(heroLoop);
   if(reduce||seen){ // already seen this visit (or reduced motion): straight to hero
     introEl.classList.add('clear');ic.style.display='none';skipBtn.classList.add('gone');
-    gat0=performance.now()/1000-1.6;heroReady=true;dustOn=true;
+    gat0=performance.now()/1000-3.2;heroReady=true;dustOn=true;
     setTimeout(()=>{introDone=true;introEl.remove();skipBtn.remove();document.body.classList.remove('lock');document.body.classList.add('ready');onScroll()},400);
     return}
   setupIntro();introStart=performance.now();requestAnimationFrame(introLoop);
